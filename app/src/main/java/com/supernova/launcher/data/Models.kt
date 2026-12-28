@@ -21,6 +21,7 @@ import com.supernova.launcher.ui.PopupMenuStyle
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
+import com.supernova.launcher.ui.WidgetStackReturn
 import com.supernova.launcher.ui.WidgetStackSwipe
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.PaletteSourceMode
@@ -298,6 +299,9 @@ data class LauncherPrefs(
     // A tick as a swipe lands on a stack's next widget, and as a widget held
     // over another offers to stack.
     val widgetStackHaptics: Boolean = true,
+    // A stack swiped away from its first widget goes back to it: as the
+    // screen turns off, or after a while untouched. Off by default.
+    val widgetStackReturn: WidgetStackReturn = WidgetStackReturn.OFF,
     val drawerStyle: DrawerStyle = DrawerStyle.VERTICAL_GRID,
     // 0 = derive from screen width (the pre-setting behavior).
     val drawerColumns: Int = 0,

@@ -1176,6 +1176,7 @@ class LauncherActivity :
             appReturn = null
             privateSpaceCard.cancelPending()
             com.supernova.launcher.ui.DesktopLock.relockIfPending(viewModel)
+            if (::widgets.isInitialized) widgets.onScreenOff()
             val keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage
             resetToHome(animate = false, keepDrawer = drawerKeptBehindLaunch, keepPage = keepPage)
             if (drawerKeptBehindLaunch && ::drawer.isInitialized) drawer.resetPosition()
@@ -2333,6 +2334,7 @@ class LauncherActivity :
                     )
                     applySystemChrome(state.prefs)
                     feed.onPrefs(state.prefs)
+                    widgets.onPrefs(state.prefs)
                     // Unlocked from the "locked" message, or relocked, with
                     // edit mode open: its sheet follows (#539).
                     if (::editMode.isInitialized) editMode.lockedPanel.onLockChanged(state.prefs.desktopLocked)

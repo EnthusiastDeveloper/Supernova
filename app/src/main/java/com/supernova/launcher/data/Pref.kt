@@ -21,6 +21,7 @@ import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
+import com.supernova.launcher.ui.WidgetStackReturn
 import com.supernova.launcher.ui.WidgetStackSwipe
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelFont
@@ -210,6 +211,7 @@ object Pref {
     val widgetStackLoop = bool("widget_stack_loop")
     val widgetStackDots = bool("widget_stack_dots")
     val widgetStackHaptics = bool("widget_stack_haptics")
+    val widgetStackReturn = choice("widget_stack_return", WidgetStackReturn.entries)
     val drawerStyle = choice("drawer_style", DrawerStyle.entries)
     val drawerColumns = int("drawer_columns", 0..GridLimits.DRAWER_COLUMNS_BIG)
     val drawerRows = int("drawer_rows", 0..GridLimits.DRAWER_ROWS_BIG)

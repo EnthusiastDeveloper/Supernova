@@ -13,6 +13,7 @@ import com.supernova.launcher.ui.PopupMenuStyle
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
+import com.supernova.launcher.ui.WidgetStackReturn
 import com.supernova.launcher.ui.WidgetStackSwipe
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import kotlinx.serialization.json.Json
@@ -73,6 +74,7 @@ class BackupRoundTripTest {
         folderScroll = FolderScroll.HORIZONTAL,
         widgetStackSwipe = WidgetStackSwipe.VERTICAL,
         widgetStackLoop = true,
+        widgetStackReturn = WidgetStackReturn.AFTER_5_MIN,
         folderIconShape = "CIRCLE",
         folderIconOutline = true,
         folderMatchWindowColor = true,

@@ -744,6 +744,14 @@
     <string name="widget_stack_dots_summary">Show how many widgets a stack holds, in the page indicator\'s style and color</string>
     <string name="widget_stack_haptics">Vibrate on widget stack swipes</string>
     <string name="widget_stack_haptics_summary">A tick as a stack moves to another widget</string>
+    <!-- When a stack swiped away from its first widget goes back to it. -->
+    <string name="widget_stack_return">Return stacks to the first widget</string>
+    <string name="widget_stack_return_off">Never</string>
+    <string name="widget_stack_return_screen_off">When the screen turns off</string>
+    <string name="widget_stack_return_1_min">After 1 minute untouched</string>
+    <string name="widget_stack_return_5_min">After 5 minutes untouched</string>
+    <string name="widget_stack_return_15_min">After 15 minutes untouched</string>
+    <string name="widget_stack_return_1_hour">After 1 hour untouched</string>
     <!-- Edit stack: the stack's own name and settings, under its widgets. -->
     <string name="widget_stack_editor_name">Stack name</string>
     <string name="widget_stack_editor_options">This stack</string>

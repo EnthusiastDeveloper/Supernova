@@ -16,6 +16,7 @@ import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
+import com.supernova.launcher.ui.WidgetStackReturn
 import com.supernova.launcher.ui.WidgetStackSwipe
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.HomeOrientation
@@ -229,6 +230,16 @@ object EnumLabels {
     fun of(swipe: WidgetStackSwipe): Int = when (swipe) {
         WidgetStackSwipe.HORIZONTAL -> R.string.widget_stack_swipe_horizontal
         WidgetStackSwipe.VERTICAL -> R.string.widget_stack_swipe_vertical
+    }
+
+    @StringRes
+    fun of(back: WidgetStackReturn): Int = when (back) {
+        WidgetStackReturn.OFF -> R.string.widget_stack_return_off
+        WidgetStackReturn.SCREEN_OFF -> R.string.widget_stack_return_screen_off
+        WidgetStackReturn.AFTER_1_MIN -> R.string.widget_stack_return_1_min
+        WidgetStackReturn.AFTER_5_MIN -> R.string.widget_stack_return_5_min
+        WidgetStackReturn.AFTER_15_MIN -> R.string.widget_stack_return_15_min
+        WidgetStackReturn.AFTER_1_HOUR -> R.string.widget_stack_return_1_hour
     }
 
     fun of(scroll: FolderScroll): Int = when (scroll) {

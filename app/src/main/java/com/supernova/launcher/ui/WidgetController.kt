@@ -92,12 +92,14 @@ class WidgetController(
         // does.
         runLogged("start widget host") { appWidgetHost.startListening() }
         stackRotation.start()
+        stackReturns.start()
         handler.postDelayed(trimStacksLater, STACK_TRIM_EVERY_MS)
     }
 
     fun stopListening() {
         appWidgetHost.stopListening()
         stackRotation.stop()
+        stackReturns.stop()
         handler.removeCallbacks(trimStacksLater)
         // Out of sight now: a stack's widgets long unseen drop what they drew.
         trimStacks(STACK_IDLE_MS)
@@ -107,12 +109,44 @@ class WidgetController(
     private val stackRotation = WidgetStackRotation(
         activity.applicationContext,
         stacks = { stackViews },
-        options = { id -> viewModel.state.value.model.items.firstOrNull { it.id == id }?.stackOptions },
+        options = { id -> stackItem(id)?.let(WidgetStacks::options) },
         apps = { id ->
-            viewModel.state.value.model.items.firstOrNull { it.id == id }?.let(WidgetStacks::members).orEmpty()
+            stackItem(id)?.let(WidgetStacks::members).orEmpty()
                 .map { member -> member.widgetProvider?.let(ComponentName::unflattenFromString)?.packageName }
         }
     )
+
+    // Return stacks to the first widget, as set.
+    private val stackReturns = WidgetStackReturns(
+        stacks = { stackViews },
+        setting = { viewModel.state.value.prefs.widgetStackReturn },
+        rotates = { id -> (stackItem(id)?.let(WidgetStacks::options)?.rotateSeconds ?: 0) > 0 }
+    )
+    private var stackReturnSetting: WidgetStackReturn? = null
+
+    // The stack `id` as an item: a home-screen one, or a feed card's.
+    private fun stackItem(id: String): LauncherItem? {
+        val model = viewModel.state.value.model
+        return model.items.firstOrNull { it.id == id }
+            ?: model.feedCards.firstOrNull { it.id == id }?.let(CardStacks::asItem)
+    }
+
+    // The settings changed: a new Return to the first widget is checked at once.
+    fun onPrefs(prefs: com.supernova.launcher.data.LauncherPrefs) {
+        if (stackReturnSetting == prefs.widgetStackReturn) return
+        stackReturnSetting = prefs.widgetStackReturn
+        stackReturns.check(slide = true)
+    }
+
+    // The screen turned off.
+    fun onScreenOff() = stackReturns.screenOff()
+
+    // A stack was built or bound again: its rotation, and its return when
+    // its wait is already over (the layout comes after the start).
+    private fun onStackBuilt() {
+        stackRotation.refresh()
+        stackReturns.check(slide = false)
+    }
 
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private val trimStacksLater = object : Runnable {
@@ -909,9 +943,8 @@ class WidgetController(
         configureStack(stack, WidgetStacks.options(item), members)
         stack.inList = true
         wireShown(stack, card.id, members)
-        stack.onTouched = { stackRotation.touched(card.id) }
         stack.setMembers(views, shownIndex)
-        stack.post { stackRotation.refresh() }
+        stack.post(::onStackBuilt)
         stackFallbacks.keys.removeAll { it.startsWith("${card.id}/") && it !in fallbacks }
         if (peekStacks.remove(card.id)) stack.postDelayed({ stack.peek() }, PEEK_DELAY_MS)
         return stack
@@ -940,9 +973,8 @@ class WidgetController(
         }
         configureStack(stack, WidgetStacks.options(item), members)
         wireShown(stack, item.id, members)
-        stack.onTouched = { stackRotation.touched(item.id) }
         stack.setMembers(views, shownIndex)
-        stack.post { stackRotation.refresh() }
+        stack.post(::onStackBuilt)
         // Placeholders of widgets since bound, or gone, go.
         stackFallbacks.keys.removeAll { it.startsWith("${item.id}/") && it !in fallbacks }
         if (peekStacks.remove(item.id)) stack.postDelayed({ stack.peek() }, PEEK_DELAY_MS)
@@ -963,9 +995,14 @@ class WidgetController(
     }
 
     private fun wireShown(stack: WidgetStackView, id: String, members: List<StackedWidget>) {
+        stack.onTouched = {
+            stackRotation.touched(id)
+            stackReturns.used(id)
+        }
         stack.onShownChanged = { index ->
             unsavedShown.remove(id)
             viewModel.showStackWidget(id, index)
+            stackReturns.used(id)
         }
         stack.onShownUnsaved = { index ->
             members.getOrNull(index)?.appWidgetId?.let { unsavedShown[id] = it } ?: unsavedShown.remove(id)
