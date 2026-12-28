@@ -301,6 +301,18 @@ class WidgetController(
             viewModel.stackEditorReturn = value
         }
 
+    // Counts the closes that call Edit stack's return off (dropEditorReturn):
+    // a return already on its way checks it before it opens Edit stack.
+    private var editorReturnsDropped = 0
+
+    // Home, or another app's action, closes what the launcher had open, the
+    // picker Edit stack opened included: Edit stack stays closed after that
+    // add, and a later add (to the page, say) doesn't bring it up either.
+    fun dropEditorReturn() {
+        editorReturn = null
+        editorReturnsDropped++
+    }
+
     private val lastReportedSizes = mutableMapOf<Int, SizeF>()
     // Feed and search cards' featured widgets, by widget id.
     private val cardWidgetViews = mutableMapOf<Int, View>()
@@ -1128,13 +1140,16 @@ class WidgetController(
     private fun returnToEditor(widgetId: Int? = null) {
         val stackId = editorReturn ?: return
         editorReturn = null
+        val dropped = editorReturnsDropped
         activity.lifecycleScope.launch {
             if (widgetId != null) {
                 withTimeoutOrNull(EDITOR_RETURN_WAIT_MS) {
                     viewModel.state.first { stackHolds(it.model, stackId, widgetId) }
                 }
             }
-            activity.lifecycle.withResumed { reopenStackEditor(stackId) }
+            activity.lifecycle.withResumed {
+                if (dropped == editorReturnsDropped) reopenStackEditor(stackId)
+            }
         }
     }
 

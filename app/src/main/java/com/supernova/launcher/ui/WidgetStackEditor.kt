@@ -157,6 +157,12 @@ internal class WidgetStackEditorAdapter(
     // Pictures that came, by row: a row bound again keeps its own.
     private val previews = WidgetStackEditorPreviews(loadPreview)
 
+    // The row the stack will show. Done keeps the one in view, or shows the
+    // first when that one was taken off, so the mark moves to it then.
+    private val openedInView: String? = rows.firstOrNull { it.inView }?.id
+    private val inViewId: String?
+        get() = openedInView?.takeIf { id -> rows.any { it.id == id } } ?: rows.firstOrNull()?.id
+
     class Holder(val binding: ItemWidgetStackMemberBinding) : RecyclerView.ViewHolder(binding.root) {
         // The screen reader's Move up and Move down, replaced on each bind.
         val actions = mutableListOf<Int>()
@@ -192,7 +198,7 @@ internal class WidgetStackEditorAdapter(
         val b = holder.binding
         val context = b.root.context
         b.stackMemberName.text = row.label
-        b.stackMemberInView.visibility = if (row.inView) View.VISIBLE else View.GONE
+        b.stackMemberInView.visibility = if (row.id == inViewId) View.VISIBLE else View.GONE
         b.stackMemberNote.text = row.note
         b.stackMemberNote.visibility = if (row.note != null) View.VISIBLE else View.GONE
         previews.bind(b.stackMemberIcon, row)
@@ -233,7 +239,8 @@ internal class WidgetStackEditorAdapter(
         if (position !in rows.indices || rows.size < 2) return
         rows.removeAt(position)
         notifyItemRemoved(position)
-        // Each row's remove button, and the ends' actions, may change.
+        // Each row's remove button, the ends' actions and the In view mark
+        // may change.
         notifyItemRangeChanged(0, rows.size)
     }
 

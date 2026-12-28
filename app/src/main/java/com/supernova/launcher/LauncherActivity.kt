@@ -2428,6 +2428,7 @@ class LauncherActivity :
         val state = viewModel.state.value
         if (!state.loaded || !state.iconsReady) return
         pendingExternalAction = null
+        widgets.dropEditorReturn()
         com.supernova.launcher.ui.OpenDialogs.dismissAll(this)
         resetToHome(animate = false, keepDrawer = false, keepPage = true)
         actions.run(bound)
@@ -3366,6 +3367,8 @@ class LauncherActivity :
     private fun onHomeIntent(intent: Intent) {
         // Home puts an icon being moved (Move item) down where it was.
         moveMode.cancel()
+        // It closes the picker or setup screen Edit stack opened, for good.
+        widgets.dropEditorReturn()
         // Settings' Add card chose a widget: the feed opens and the picker
         // comes up over it (only the launcher can bind one).
         if (intent.getBooleanExtra(EXTRA_ADD_FEED_WIDGET, false)) {
