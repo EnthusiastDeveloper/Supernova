@@ -823,6 +823,7 @@ class LauncherActivity :
         viewModel.refreshThemedIcons()
 
         widgets = WidgetController(this, binding, viewModel, host = this)
+        widgets.reopenStackEditor = ::showWidgetStackEditor
 
         // Without this, back falls through to the system's task-root handling,
         // which re-delivers a home intent - a full onNewIntent reset just to

@@ -1147,6 +1147,10 @@ class LauncherViewModel(
     // widget's own setup screen is up.
     var pendingWidgetAdd: Any? = null
 
+    // The stack whose Edit stack closed for that add (or a setup), to open
+    // again once it is over; held across a recreate as the add is.
+    var stackEditorReturn: String? = null
+
     // Where a shortcut row dragged out of the add sheet was dropped, held
     // across a recreate while the app's shortcut screen is up
     // (ShortcutPlacer).

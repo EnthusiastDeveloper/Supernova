@@ -44,8 +44,10 @@ import com.supernova.launcher.widget.WidgetFeatures
 import com.supernova.launcher.widget.WidgetHostRestore
 import com.supernova.launcher.widget.WidgetResizeFrame
 import com.supernova.launcher.widget.WidgetSizing
+import androidx.lifecycle.withResumed
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.hypot
 
 // Everything that hosts an app widget: the AppWidgetHost and its host views
@@ -288,6 +290,15 @@ class WidgetController(
         get() = viewModel.pendingWidgetAdd as? PendingWidget
         set(value) {
             viewModel.pendingWidgetAdd = value
+        }
+
+    // Edit stack, open again for a stack once the add or setup it closed
+    // for is over (returnToEditor). The activity sets it.
+    var reopenStackEditor: (stackId: String) -> Unit = {}
+    private var editorReturn: String?
+        get() = viewModel.stackEditorReturn
+        set(value) {
+            viewModel.stackEditorReturn = value
         }
 
     private val lastReportedSizes = mutableMapOf<Int, SizeF>()
@@ -1045,8 +1056,11 @@ class WidgetController(
 
     fun shownCardWidget(card: FeedCard): StackedWidget = shownStackWidget(CardStacks.asItem(card))
 
+    // A view not yet rebuilt for the stack as saved (a widget just added,
+    // which comes into view) doesn't know: the saved stack says.
     fun shownStackIndex(item: LauncherItem): Int =
-        stackViews[item.id]?.takeIf { WidgetStacks.isStack(item) }?.shown?.coerceIn(0, WidgetStacks.size(item) - 1)
+        stackViews[item.id]?.takeIf { WidgetStacks.isStack(item) && it.count == WidgetStacks.size(item) }?.shown
+            ?.coerceIn(0, WidgetStacks.size(item) - 1)
             ?: WidgetStacks.shownIndex(item)
 
     // The stack's next (1) or previous (-1) widget, from its menu.
@@ -1072,8 +1086,9 @@ class WidgetController(
 
     // A stack's widget waiting for a bind, bound and set up now (Edit
     // stack's Set up).
-    fun setUpStackWidget(itemId: String, member: StackedWidget) {
+    fun setUpStackWidget(itemId: String, member: StackedWidget, fromEditor: Boolean = false) {
         val info = installedProvider(member.widgetProvider, member.userSerial) ?: return
+        editorReturn = itemId.takeIf { fromEditor }
         val onCard = viewModel.state.value.model.items.none { it.id == itemId }
         val target = when {
             member.id != itemId -> Target.RestoredInStack(itemId, member.id)
@@ -1093,15 +1108,40 @@ class WidgetController(
     // The picker, its pick added to the stack (or the plain widget) `item`.
     // The picker, for a widget to add to the stack (or plain widget, or
     // widget card) `itemId`.
-    fun showPickerForStack(itemId: String) {
+    // From Edit stack, which closed for it: Edit stack opens again once
+    // the add is over, the widget added or not.
+    fun showPickerForStack(itemId: String, fromEditor: Boolean = false) {
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
+        editorReturn = itemId.takeIf { fromEditor }
         WidgetPickerSheet.show(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
             prefs = prefs, onPicked = { info -> bind(info, Target.Stack(itemId)) },
-            icons = WidgetPickerIcons.of(viewModel.appCatalog())
+            icons = WidgetPickerIcons.of(viewModel.appCatalog()),
+            onCancelled = { returnToEditor() }
         )
     }
+
+    // Edit stack again for the stack whose add or setup it started, once
+    // that is over: with the new widget among its rows (the write lands a
+    // moment after the bind), and over the launcher, not a setup screen.
+    private fun returnToEditor(widgetId: Int? = null) {
+        val stackId = editorReturn ?: return
+        editorReturn = null
+        activity.lifecycleScope.launch {
+            if (widgetId != null) {
+                withTimeoutOrNull(EDITOR_RETURN_WAIT_MS) {
+                    viewModel.state.first { stackHolds(it.model, stackId, widgetId) }
+                }
+            }
+            activity.lifecycle.withResumed { reopenStackEditor(stackId) }
+        }
+    }
+
+    private fun stackHolds(model: LauncherModel, stackId: String, widgetId: Int): Boolean =
+        model.items.firstOrNull { it.id == stackId }?.let { widgetId in WidgetStacks.widgetIds(it) }
+            ?: model.feedCards.firstOrNull { it.id == stackId }?.let { widgetId in CardStacks.widgetIds(it) }
+            ?: true
 
     // Changes propagate like widgetPadding: the pref is part of the page
     // signature, so bound widgets rebuild through here on the next emission.
@@ -1513,11 +1553,13 @@ class WidgetController(
         }
         reboundIds += pending.widgetId
         pendingWidget = null
+        returnToEditor(pending.widgetId)
     }
 
     private fun abortPendingWidget() {
         pendingWidget?.widgetId?.let(appWidgetHost::deleteAppWidgetId)
         pendingWidget = null
+        returnToEditor()
     }
 
     private fun deleteWidgetIdFromResult(data: Intent?) {
@@ -1531,6 +1573,8 @@ class WidgetController(
         private const val REQUEST_RECONFIGURE_WIDGET = 4002
         // A new stack's peek waits for the drop to settle.
         private const val PEEK_DELAY_MS = 400L
+        // Edit stack waits this long at most for a new widget's write.
+        private const val EDITOR_RETURN_WAIT_MS = 2_000L
         // A stack's widget out of sight this long drops what it drew; the
         // stacks are looked over this often while the home screen is up.
         private const val STACK_IDLE_MS = 10 * 60 * 1000L

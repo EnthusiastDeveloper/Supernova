@@ -40,7 +40,10 @@ object WidgetPickerSheet {
         onPicked: (AppWidgetProviderInfo) -> Unit,
         onPickShortcut: ((ShortcutTarget) -> Unit)? = null,
         // How the sheet draws its icons; the launcher's own customizations.
-        icons: WidgetPickerIcons = WidgetPickerIcons()
+        icons: WidgetPickerIcons = WidgetPickerIcons(),
+        // The sheet closed with nothing picked (back, a tap outside, a
+        // swipe down); a pick closes it by dismissing, which doesn't call it.
+        onCancelled: () -> Unit = {}
     ) {
         // Drawer surface on the sheet, and the dialog's nav bar painted to
         // match so the sheet appears to run under it. Opaque, whatever the
@@ -55,6 +58,7 @@ object WidgetPickerSheet {
         val dialog = BottomSheetDialog(activity)
         OpenDialogs.track(dialog)
         dialog.setContentView(binding.root)
+        dialog.setOnCancelListener { onCancelled() }
         (binding.root.background?.mutate() as? android.graphics.drawable.GradientDrawable)?.setColor(surface)
         dialog.window?.let { window ->
             // Contrast scrim control is Android 10+; Android 9 keeps its default.

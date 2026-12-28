@@ -51,7 +51,7 @@ internal class WidgetStackEditing(
             WidgetStackEditor.Callbacks(
                 onDone = { edit -> save(orderNow(edit.order), edit.options) {} },
                 onAdd = { edit ->
-                    save(orderNow(edit.order), edit.options) { widgets.showPickerForStack(itemId) }
+                    save(orderNow(edit.order), edit.options) { widgets.showPickerForStack(itemId, fromEditor = true) }
                 },
                 onRowAction = ::onRowAction,
                 // A card's widget has no home-screen spot to go to.
@@ -156,7 +156,7 @@ internal class WidgetStackEditing(
             WidgetStackEditor.RowAction.SET_UP -> save(orderNow(edit.order), edit.options) { saved ->
                 val item = of(saved, itemId) ?: return@save
                 WidgetStacks.members(item).firstOrNull { identity(it) == identity(member) }
-                    ?.let { widgets.setUpStackWidget(itemId, it) }
+                    ?.let { widgets.setUpStackWidget(itemId, it, fromEditor = true) }
             }
         }
     }
