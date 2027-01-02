@@ -1,0 +1,7 @@
+Widget stacks: drop a widget on another to keep several in one place, then swipe between them, on the home screen or a feed card.
+
+- Name a stack, auto-rotate it, or let it show what's playing
+- Reorder, set up or drag widgets out in Edit stack
+- Stacks can slide back to their first widget after a while, or when the screen turns off
+
+Going back to an older version keeps only the first widget of each stack.

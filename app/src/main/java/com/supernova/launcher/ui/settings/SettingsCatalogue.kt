@@ -32,6 +32,8 @@ import com.supernova.launcher.ui.DrawerTabContent
 import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderScroll
+import com.supernova.launcher.ui.WidgetStackReturn
+import com.supernova.launcher.ui.WidgetStackSwipe
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.DrawerBarPlacement
 import com.supernova.launcher.ui.DrawerSearchBarConfig
@@ -635,6 +637,34 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.widgetPadding, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
                 ),
+                // Which way a swipe on a widget stack moves through it.
+                rows.choice(
+                    R.string.widget_stack_swipe, WidgetStackSwipe.entries,
+                    { it.widgetStackSwipe }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.widgetStackSwipe, it) },
+                SettingItem.Toggle(
+                    R.string.widget_stack_loop,
+                    get = { it.widgetStackLoop },
+                    set = { viewModel.set(Pref.widgetStackLoop, it) },
+                    subtitle = R.string.widget_stack_loop_summary
+                ),
+                SettingItem.Toggle(
+                    R.string.widget_stack_dots,
+                    get = { it.widgetStackDots },
+                    set = { viewModel.set(Pref.widgetStackDots, it) },
+                    subtitle = R.string.widget_stack_dots_summary
+                ),
+                SettingItem.Toggle(
+                    R.string.widget_stack_haptics,
+                    get = { it.widgetStackHaptics },
+                    set = { viewModel.set(Pref.widgetStackHaptics, it) },
+                    subtitle = R.string.widget_stack_haptics_summary
+                ),
+                // When a stack swiped away goes back to its first widget.
+                rows.choice(
+                    R.string.widget_stack_return, WidgetStackReturn.entries,
+                    { it.widgetStackReturn }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.widgetStackReturn, it) },
                 SettingItem.Slider(
                     R.string.widget_corner_radius,
                     min = 0, max = 32,
