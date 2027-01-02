@@ -86,8 +86,8 @@ private class WidgetClickContext(base: Context) : ContextWrapper(base) {
 //    (the children receive a cancel), mirroring Launcher3's helper.
 // 3. Reporting when the hosted content is driving the gesture, so the home
 //    swipe gestures can stay off a widget the user is scrolling.
-// 5. Holding updates for a widget out of view (see holdUpdates).
-// 6. Telling the system when the widget is really seen (visibility tracking,
+// 4. Holding updates for a widget out of view (see holdUpdates).
+// 5. Telling the system when the widget is really seen (visibility tracking,
 //    Android 16 QPR2), a page out of view included (see onScreen).
 class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
 

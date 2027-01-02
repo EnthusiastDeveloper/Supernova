@@ -1117,7 +1117,6 @@ class WidgetController(
         if (index >= 0 && index != item.stackShown) viewModel.showStackWidget(item.id, index)
     }
 
-    // The picker, its pick added to the stack (or the plain widget) `item`.
     // The picker, for a widget to add to the stack (or plain widget, or
     // widget card) `itemId`.
     // From Edit stack, which closed for it: Edit stack opens again once

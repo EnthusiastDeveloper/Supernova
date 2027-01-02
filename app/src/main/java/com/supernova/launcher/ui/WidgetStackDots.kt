@@ -161,11 +161,11 @@ internal class WidgetStackDots(private val view: View) {
         }
     }
 
-    // Where the marks run: along the bottom, or down the end edge.
     // Where the stack is: `count` widgets, `current` in view, `target`
     // (-1 for none) coming in `progress` of the way.
     data class Step(val count: Int, val current: Int, val target: Int, val progress: Float)
 
+    // Where the marks run: along the bottom, or down the end edge.
     class Axis(
         val horizontal: Boolean,
         val forward: Int,

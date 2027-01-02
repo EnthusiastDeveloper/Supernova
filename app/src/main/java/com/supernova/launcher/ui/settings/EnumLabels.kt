@@ -242,6 +242,7 @@ object EnumLabels {
         WidgetStackReturn.AFTER_1_HOUR -> R.string.widget_stack_return_1_hour
     }
 
+    @StringRes
     fun of(scroll: FolderScroll): Int = when (scroll) {
         FolderScroll.VERTICAL -> R.string.folder_scroll_vertical
         FolderScroll.HORIZONTAL -> R.string.folder_scroll_horizontal

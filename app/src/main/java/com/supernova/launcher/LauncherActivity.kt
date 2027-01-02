@@ -4518,7 +4518,7 @@ class LauncherActivity :
             onEnd = { event, last -> removalEnded(item, event, last) }
         )
         undoBar.show(host, getString(R.string.item_removed), UNDO_DURATION_MS, undo) { bar ->
-            if (host === binding.root && binding.dockBar.visibility == View.VISIBLE) {
+            if (host === binding.root && binding.dockBar.isVisible) {
                 bar.anchorView = binding.dockBar
             }
         }
@@ -4582,7 +4582,7 @@ class LauncherActivity :
             )
             val text = getString(R.string.widget_stack_widget_removed)
             undoBar.show(stackUndoHost(), text, UNDO_DURATION_MS, undo) { bar ->
-                if (binding.dockBar.visibility == View.VISIBLE && !feedOpen()) bar.anchorView = binding.dockBar
+                if (binding.dockBar.isVisible && !feedOpen()) bar.anchorView = binding.dockBar
             }
         }
     }
@@ -4666,7 +4666,7 @@ class LauncherActivity :
                 R.plurals.widget_stack_widgets_removed, removed.size, removed.size
             )
             undoBar.show(stackUndoHost(), message, UNDO_DURATION_MS, undo) { bar ->
-                if (binding.dockBar.visibility == View.VISIBLE && !feedOpen()) bar.anchorView = binding.dockBar
+                if (binding.dockBar.isVisible && !feedOpen()) bar.anchorView = binding.dockBar
             }
         }
     }

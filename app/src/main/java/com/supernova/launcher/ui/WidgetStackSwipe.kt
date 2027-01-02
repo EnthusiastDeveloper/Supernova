@@ -13,8 +13,4 @@ enum class WidgetStackSwipe {
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<WidgetStackSwipe>("WidgetStackSwipe", entries, HORIZONTAL)
-
-    companion object {
-        fun fromName(name: String): WidgetStackSwipe = Names.parse(name)
-    }
 }
